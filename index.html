@@ -1,0 +1,1211 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2d6a4f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Планер 2027">
+<meta name="application-name" content="Планер 2027">
+<meta name="description" content="Личный планер на 2027 год">
+<title>Планер 2027</title>
+<link rel="manifest" href="manifest.json">
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<link rel="apple-touch-icon" href="icon-192.png">
+
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%232d6a4f'/%3E%3Ctext x='50' y='68' font-size='55' text-anchor='middle' fill='white' font-family='system-ui'%3E27%3C/text%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%232d6a4f'/%3E%3Ctext x='50' y='68' font-size='55' text-anchor='middle' fill='white' font-family='system-ui'%3E27%3C/text%3E%3C/svg%3E">
+
+<style>
+:root {
+  --bg: #fbfaf7;
+  --fg: #222;
+  --muted: #777;
+  --hol: #fbe3e3;
+  --holtx: #b3261e;
+  --sch: #fff4c2;
+  --we: #f1f1f1;
+  --acc: #2d6a4f;
+  --line: #e2e2e2;
+  --red: #d32f2f;
+  --blue: #1976d2;
+  --green: #2e7d32;
+  --plain: #555;
+  --card: #fff;
+  --safe-top: env(safe-area-inset-top);
+  --safe-bottom: env(safe-area-inset-bottom);
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background: var(--bg);
+  color: var(--fg);
+  line-height: 1.4;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+}
+header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--acc);
+  color: #fff;
+  padding: 10px 14px;
+  padding-top: calc(10px + var(--safe-top));
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+header h1 {
+  font-size: 18px;
+  margin: 0;
+  flex: 1;
+  cursor: pointer;
+  user-select: none;
+}
+button, .btn {
+  font: inherit;
+  font-size: 14px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--fg);
+  border-radius: 8px;
+  padding: 6px 11px;
+  cursor: pointer;
+  -webkit-appearance: none;
+}
+header button, header .btn {
+  background: transparent;
+  color: #fff;
+  border-color: rgba(255,255,255,.55);
+}
+header button:hover, header .btn:hover,
+header button:active, header .btn:active {
+  background: rgba(255,255,255,.18);
+}
+main {
+  padding: 12px;
+  padding-bottom: calc(12px + var(--safe-bottom));
+  max-width: 960px;
+  margin: 0 auto;
+}
+.legend {
+  font-size: 12px;
+  color: var(--muted);
+  margin: 2px 0 12px;
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.legend span::before {
+  content: "";
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  margin-right: 4px;
+  vertical-align: middle;
+  background: var(--c);
+}
+.months {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px;
+}
+.mini {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 8px;
+  cursor: pointer;
+}
+.mini:hover, .mini:active { box-shadow: 0 3px 10px rgba(0,0,0,.07); }
+.mini h3 { margin: 0 0 6px; font-size: 15px; color: var(--acc); }
+.grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+  text-align: center;
+}
+.dow { font-size: 11px; color: var(--muted); padding: 2px 0; }
+.cell {
+  min-height: 38px;
+  border-radius: 6px;
+  padding: 3px 2px;
+  font-size: 13px;
+  background: var(--card);
+  position: relative;
+  cursor: pointer;
+  overflow: hidden;
+}
+.mini .cell { min-height: 24px; font-size: 12px; }
+.cell.empty { background: transparent; cursor: default; }
+.cell.we { background: var(--we); }
+.cell.sch { background: var(--sch); }
+.cell.hol { background: var(--hol); color: var(--holtx); font-weight: 600; }
+.cell.today { outline: 2px solid var(--acc); outline-offset: -2px; }
+.cell.note { font-weight: 700; }
+.cell.all-done { background: #e8f5e9; }
+.cell small {
+  display: block;
+  font-size: 9px;
+  line-height: 1.15;
+  margin-top: 1px;
+  word-break: break-word;
+}
+.progress {
+  position: absolute;
+  bottom: 1px;
+  left: 0;
+  right: 0;
+  font-size: 9px;
+  font-weight: 600;
+  color: var(--acc);
+}
+.dots {
+  position: absolute;
+  right: 2px;
+  top: 2px;
+  display: flex;
+  gap: 2px;
+}
+.dots i {
+  display: block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+.m-red { background: var(--red); }
+.m-blue { background: var(--blue); }
+.m-green { background: var(--green); }
+.m-plain { background: var(--plain); }
+
+.month-view h2, .day-view h2, .map-view h2 {
+  margin: 6px 0 4px;
+  font-size: 20px;
+}
+.nav-bar {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+.nav-bar .spacer { flex: 1; }
+.dinfo {
+  font-size: 14px;
+  color: var(--holtx);
+  margin: 0 0 8px;
+  min-height: 18px;
+}
+label {
+  font-size: 13px;
+  color: var(--muted);
+  display: block;
+  margin: 10px 0 4px;
+}
+textarea, input.slot, select {
+  font: inherit;
+  font-size: 15px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px;
+  background: var(--card);
+  -webkit-appearance: none;
+}
+textarea { width: 100%; min-height: 70px; resize: vertical; }
+select { font-size: 13px; padding: 6px; }
+.row { display: flex; gap: 8px; align-items: flex-start; }
+.row textarea { flex: 1; }
+.c-red { background: #fde4e4 !important; border-color: var(--red) !important; }
+.c-blue { background: #dfeeff !important; border-color: var(--blue) !important; }
+.c-green { background: #e0f3e2 !important; border-color: var(--green) !important; text-decoration: line-through; color: #2b5430; }
+
+.month-view .grid { margin-top: 12px; }
+.month-view .cell { min-height: 56px; }
+
+.slots {
+  display: grid;
+  grid-template-columns: 88px 26px 1fr 120px 40px;
+  gap: 6px;
+  align-items: center;
+  margin-top: 10px;
+}
+.slots .time { font-size: 13px; color: var(--muted); }
+.slots input[type=checkbox] {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--green);
+  cursor: pointer;
+  margin: 0;
+}
+.slots input.slot { width: 100%; }
+.gc { padding: 4px 0; min-width: 34px; font-size: 15px; }
+.gc:disabled { opacity: .5; }
+.slots select { width: 100%; }
+
+@media (max-width: 560px) {
+  .slots {
+    grid-template-columns: 72px 24px 1fr 96px 34px;
+    gap: 5px 4px;
+  }
+  .slots .time { font-size: 12px; }
+}
+
+.sketch-bar {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: 6px 0;
+}
+.sw {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  box-shadow: 0 0 0 1px var(--line);
+}
+.sw.on { box-shadow: 0 0 0 2.5px var(--acc); }
+.sketch-bar button.on {
+  background: var(--acc);
+  color: #fff;
+  border-color: var(--acc);
+}
+.sketch {
+  display: block;
+  width: 100%;
+  height: 300px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  touch-action: none;
+}
+.sketch-hint {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+.map { display: flex; flex-direction: column; gap: 3px; margin-top: 8px; }
+.mrow {
+  display: grid;
+  grid-template-columns: 34px repeat(31, 1fr);
+  gap: 2px;
+  align-items: center;
+}
+.mlab { font-size: 11px; color: var(--muted); }
+.sq {
+  aspect-ratio: 1;
+  min-width: 0;
+  border-radius: 2px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  cursor: pointer;
+  border: 1px solid transparent;
+}
+.sq.none { cursor: default; }
+.sq.empty { background: #fff; border-color: var(--line); }
+.sq.empty.t-hol { background: var(--hol); }
+.sq.empty.t-sch { background: var(--sch); }
+.sq i { flex: 1; background: #f0f0f0; border-bottom: 1px solid #ddd; }
+.sq i:last-child { border-bottom: 0; }
+.sq i.done {
+  background: repeating-linear-gradient(45deg, var(--green) 0 2px, #e3f1e5 2px 4px);
+}
+.foot {
+  font-size: 12px;
+  color: var(--muted);
+  margin: 16px 0 8px;
+  text-align: center;
+}
+input[type=file] { display: none; }
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.45);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 100;
+}
+.modal-backdrop.open { display: flex; }
+.modal-box {
+  background: var(--card);
+  border-radius: 12px;
+  max-width: 400px;
+  width: 100%;
+  padding: 18px 20px;
+  box-shadow: 0 10px 28px rgba(0,0,0,.2);
+}
+.modal-box h3 { margin: 0 0 8px; font-size: 17px; }
+.modal-box p {
+  margin: 0 0 16px;
+  font-size: 14px;
+  white-space: pre-line;
+}
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.modal-actions .btn-primary {
+  background: var(--acc);
+  color: #fff;
+  border-color: var(--acc);
+}
+
+.install-banner {
+  display: none;
+  background: #e8f5e9;
+  border: 1px solid #c8e6c9;
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+  font-size: 13px;
+  align-items: center;
+  gap: 10px;
+}
+.install-banner.show { display: flex; }
+.install-banner button {
+  margin-left: auto;
+  background: var(--acc);
+  color: #fff;
+  border-color: var(--acc);
+  white-space: nowrap;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1 id="logoTitle" title="На главную">Планер 2027</h1>
+  <button id="btnToday" type="button">Сегодня</button>
+  <button id="btnMap" type="button">Карта</button>
+  <button id="btnExport" type="button">Экспорт</button>
+  <label class="btn" for="fileImport" style="margin:0;color:#fff;border-color:rgba(255,255,255,.55)">Импорт</label>
+  <input type="file" id="fileImport" accept="application/json,.json">
+</header>
+
+<main>
+  <div id="installBanner" class="install-banner">
+    <span>Можно добавить на главный экран как приложение</span>
+    <button type="button" id="btnInstall">Добавить</button>
+  </div>
+
+  <div class="legend">
+    <span style="--c:#fbe3e3">Feiertag NRW</span>
+    <span style="--c:#fff4c2">Schulferien NRW</span>
+    <span style="--c:#f1f1f1">Wochenende</span>
+    <span style="--c:#d32f2f">Важно</span>
+    <span style="--c:#1976d2">Нормально</span>
+    <span style="--c:#2e7d32">Выполнено</span>
+    <span style="--c:#555">Обычная запись</span>
+  </div>
+  <div id="view"></div>
+  <div class="foot" id="footInfo">Данные хранятся в этом браузере. Регулярно делай экспорт для резервной копии.</div>
+</main>
+
+<div id="modalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true">
+  <div class="modal-box">
+    <h3 id="modalTitle">Сообщение</h3>
+    <p id="modalText"></p>
+    <div class="modal-actions" id="modalActions"></div>
+  </div>
+</div>
+
+<script>
+const YEAR = 2027;
+const APP = 'planer-2027';
+const VERSION = 5;
+const KEY = 'planer-2027-v1';
+const FIRST_HOUR = 6;
+const LAST_HOUR = 22;
+
+const HOLIDAYS = {
+  '2027-01-01': 'Neujahr',
+  '2027-03-26': 'Karfreitag',
+  '2027-03-29': 'Ostermontag',
+  '2027-05-01': 'Tag der Arbeit',
+  '2027-05-06': 'Christi Himmelfahrt',
+  '2027-05-17': 'Pfingstmontag',
+  '2027-05-27': 'Fronleichnam',
+  '2027-10-03': 'Tag der Deutschen Einheit',
+  '2027-11-01': 'Allerheiligen',
+  '2027-12-25': '1. Weihnachtstag',
+  '2027-12-26': '2. Weihnachtstag'
+};
+const SPECIAL = {
+  '2027-12-24': 'Heiligabend',
+  '2027-12-31': 'Silvester'
+};
+const SCHOOL = [
+  ['Weihnachtsferien', '2027-01-01', '2027-01-06'],
+  ['Osterferien', '2027-03-22', '2027-04-03'],
+  ['Pfingstferien', '2027-05-18', '2027-05-18'],
+  ['Sommerferien', '2027-07-19', '2027-08-31'],
+  ['Herbstferien', '2027-10-23', '2027-11-06'],
+  ['Weihnachtsferien', '2027-12-24', '2027-12-31']
+];
+const COLOR_OPTIONS = [
+  ['', 'Обычная'],
+  ['red', 'Важно'],
+  ['blue', 'Нормально'],
+  ['green', 'Выполнено']
+];
+const COLOR_ORDER = ['red', 'blue', 'green', ''];
+const INK = { black: '#222', red: '#d32f2f', blue: '#1976d2', green: '#2e7d32' };
+const MN = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+const DW = ['Mo','Di','Mi','Do','Fr','Sa','So'];
+
+const pad = n => String(n).padStart(2, '0');
+const key = (y, m, d) => `${y}-${pad(m)}-${pad(d)}`;
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const now = new Date();
+const todayKey = key(now.getFullYear(), now.getMonth() + 1, now.getDate());
+const filled = s => typeof s === 'string' && s.trim() !== '';
+
+function showDialog({ title = 'Планер 2027', text = '', confirmMode = false }) {
+  return new Promise(resolve => {
+    const backdrop = document.getElementById('modalBackdrop');
+    const titleEl = document.getElementById('modalTitle');
+    const textEl = document.getElementById('modalText');
+    const actionsEl = document.getElementById('modalActions');
+    titleEl.textContent = title;
+    textEl.textContent = text;
+    actionsEl.innerHTML = '';
+    const close = result => {
+      backdrop.classList.remove('open');
+      resolve(result);
+    };
+    if (confirmMode) {
+      const btnCancel = document.createElement('button');
+      btnCancel.type = 'button';
+      btnCancel.textContent = 'Отмена';
+      btnCancel.onclick = () => close(false);
+      actionsEl.appendChild(btnCancel);
+    }
+    const btnOk = document.createElement('button');
+    btnOk.type = 'button';
+    btnOk.className = 'btn-primary';
+    btnOk.textContent = 'OK';
+    btnOk.onclick = () => close(true);
+    actionsEl.appendChild(btnOk);
+    backdrop.classList.add('open');
+    btnOk.focus();
+  });
+}
+
+function shiftDay(k, delta) {
+  const [y, m, d] = k.split('-').map(Number);
+  const dt = new Date(y, m - 1, d + delta);
+  if (dt.getFullYear() !== YEAR) return null;
+  return key(dt.getFullYear(), dt.getMonth() + 1, dt.getDate());
+}
+function schoolName(k) {
+  for (const [name, s, e] of SCHOOL) if (k >= s && k <= e) return name;
+  return '';
+}
+function dayInfo(k) {
+  return { hol: HOLIDAYS[k] || SPECIAL[k] || '', school: schoolName(k), holiday: !!HOLIDAYS[k] };
+}
+
+function emptyData() {
+  return { app: APP, year: YEAR, version: VERSION, updatedAt: new Date().toISOString(), days: {}, months: {} };
+}
+function normalize(d) {
+  const out = emptyData();
+  if (d.updatedAt) out.updatedAt = d.updatedAt;
+  for (const [m, mObj] of Object.entries(d.months || {})) {
+    if (mObj && filled(mObj.goals)) out.months[m] = { goals: mObj.goals };
+  }
+  for (const [k, day] of Object.entries(d.days || {})) {
+    const hours = {};
+    for (const [hh, v] of Object.entries(day.hours || {})) {
+      const text = typeof v === 'string' ? v : (v.text || '');
+      const color = typeof v === 'string' ? '' : (v.color || '');
+      const gcalId = typeof v === 'string' ? '' : (v.gcalId || '');
+      if (filled(text)) hours[hh] = { text, ...(color ? { color } : {}), ...(gcalId ? { gcalId } : {}) };
+    }
+    const sketch = Array.isArray(day.sketch) ? day.sketch.filter(s => s && Array.isArray(s.p) && s.p.length > 0) : [];
+    const entry = {};
+    if (filled(day.note)) entry.note = day.note;
+    if (filled(day.note) && day.noteColor) entry.noteColor = day.noteColor;
+    if (Object.keys(hours).length) entry.hours = hours;
+    if (sketch.length) entry.sketch = sketch;
+    if (Object.keys(entry).length) out.days[k] = entry;
+  }
+  return out;
+}
+function load() {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw) {
+      const d = JSON.parse(raw);
+      if (d && d.app === APP && d.year === YEAR) return normalize(d);
+    }
+  } catch (e) {}
+  return emptyData();
+}
+let data = load();
+
+function compactClone(src) {
+  const clean = { app: APP, year: YEAR, version: VERSION, updatedAt: new Date().toISOString(), days: {}, months: {} };
+  for (const [m, mObj] of Object.entries(src.months || {})) {
+    if (mObj && filled(mObj.goals)) clean.months[m] = { goals: mObj.goals };
+  }
+  for (const [k, day] of Object.entries(src.days || {})) {
+    const hours = {};
+    for (const [hh, h] of Object.entries(day.hours || {})) {
+      if (h && filled(h.text)) hours[hh] = { text: h.text, ...(h.color ? { color: h.color } : {}), ...(h.gcalId ? { gcalId: h.gcalId } : {}) };
+    }
+    const sketch = Array.isArray(day.sketch) ? day.sketch.filter(s => s.p && s.p.length > 0) : [];
+    const outDay = {};
+    if (filled(day.note)) {
+      outDay.note = day.note;
+      if (day.noteColor) outDay.noteColor = day.noteColor;
+    }
+    if (Object.keys(hours).length) outDay.hours = hours;
+    if (sketch.length) outDay.sketch = sketch;
+    if (Object.keys(outDay).length) clean.days[k] = outDay;
+  }
+  return clean;
+}
+function updateFooterStamp(iso) {
+  const el = document.getElementById('footInfo');
+  if (!el || !iso) return;
+  const dt = new Date(iso);
+  if (!isNaN(dt)) el.textContent = `Последнее сохранение: ${dt.toLocaleString('ru-RU')} · Регулярно делай экспорт.`;
+}
+function save() {
+  try {
+    const clean = compactClone(data);
+    data.updatedAt = clean.updatedAt;
+    localStorage.setItem(KEY, JSON.stringify(clean));
+    updateFooterStamp(clean.updatedAt);
+  } catch (e) {}
+}
+function dayEntry(k) {
+  if (!data.days[k]) data.days[k] = { note: '', noteColor: '', hours: {}, sketch: [] };
+  if (!data.days[k].hours) data.days[k].hours = {};
+  if (!data.days[k].sketch) data.days[k].sketch = [];
+  return data.days[k];
+}
+function hasContent(d) {
+  if (!d) return false;
+  return filled(d.note) || Object.values(d.hours || {}).some(h => filled(h.text)) || (d.sketch && d.sketch.length > 0);
+}
+function cleanupDay(k) {
+  if (!hasContent(data.days[k])) delete data.days[k];
+}
+function dayMarks(k) {
+  const d = data.days[k];
+  if (!d) return [];
+  const marks = [];
+  if (filled(d.note)) marks.push(d.noteColor || '');
+  for (const h of Object.values(d.hours || {})) if (filled(h.text)) marks.push(h.color || '');
+  if (d.sketch && d.sketch.length) marks.push('');
+  return [...new Set(marks)].sort((a, b) => COLOR_ORDER.indexOf(a) - COLOR_ORDER.indexOf(b));
+}
+function dayProgress(k) {
+  const d = data.days[k];
+  if (!d || !d.hours) return null;
+  const tasks = Object.values(d.hours).filter(h => filled(h.text));
+  if (!tasks.length) return null;
+  const done = tasks.filter(h => h.color === 'green').length;
+  return { done, total: tasks.length, allDone: done === tasks.length };
+}
+
+function monthGrid(m, interactive) {
+  const offset = (new Date(YEAR, m - 1, 1).getDay() + 6) % 7;
+  const days = new Date(YEAR, m, 0).getDate();
+  let h = DW.map(d => `<div class="dow">${d}</div>`).join('');
+  for (let i = 0; i < offset; i++) h += '<div class="cell empty"></div>';
+  for (let d = 1; d <= days; d++) {
+    const k = key(YEAR, m, d);
+    const wd = (offset + d - 1) % 7;
+    const info = dayInfo(k);
+    const marks = dayMarks(k);
+    const prog = dayProgress(k);
+    let cls = 'cell';
+    if (wd >= 5) cls += ' we';
+    if (info.holiday) cls += ' hol';
+    else if (info.school) cls += ' sch';
+    if (marks.length) cls += ' note';
+    if (k === todayKey) cls += ' today';
+    if (prog && prog.allDone) cls += ' all-done';
+    const dots = marks.length
+      ? `<span class="dots">${marks.map(c => `<i class="m-${c || 'plain'}"></i>`).join('')}</span>` : '';
+    const label = interactive && (info.hol || info.school)
+      ? `<small>${esc(info.hol || info.school)}</small>` : '';
+    const progText = prog ? `<div class="progress">${prog.done}/${prog.total}</div>` : '';
+    h += `<div class="${cls}" data-k="${k}">${dots}<div>${d}</div>${label}${progText}</div>`;
+  }
+  return `<div class="grid">${h}</div>`;
+}
+
+const view = document.getElementById('view');
+let screen = { type: 'year' };
+let sketchObserver = null;
+
+function renderYear() {
+  screen = { type: 'year' };
+  view.innerHTML = '<div class="months">' + MN.map((name, i) =>
+    `<div class="mini" data-m="${i + 1}"><h3>${name}</h3>${monthGrid(i + 1, false)}</div>`
+  ).join('') + '</div>';
+}
+
+function renderMonth(m) {
+  screen = { type: 'month', m };
+  const goals = data.months[m]?.goals || '';
+  view.innerHTML = `
+    <div class="month-view">
+      <div class="nav-bar">
+        <button type="button" id="back">← Год</button>
+        <span class="spacer"></span>
+        ${m > 1 ? `<button type="button" id="prevM">← ${MN[m - 2]}</button>` : ''}
+        ${m < 12 ? `<button type="button" id="nextM">${MN[m]} →</button>` : ''}
+      </div>
+      <h2>${MN[m - 1]} ${YEAR}</h2>
+      <label for="goals">Главные цели месяца</label>
+      <textarea id="goals" placeholder="Ключевые задачи на месяц...">${esc(goals)}</textarea>
+      ${monthGrid(m, true)}
+    </div>`;
+  document.getElementById('back').onclick = renderYear;
+  if (m > 1) document.getElementById('prevM').onclick = () => renderMonth(m - 1);
+  if (m < 12) document.getElementById('nextM').onclick = () => renderMonth(m + 1);
+  document.getElementById('goals').addEventListener('input', e => {
+    if (filled(e.target.value)) data.months[m] = { goals: e.target.value };
+    else delete data.months[m];
+    save();
+  });
+}
+
+const colorOptions = sel => COLOR_OPTIONS.map(([v, l]) =>
+  `<option value="${v}"${v === sel ? ' selected' : ''}>${l}</option>`).join('');
+const colorClass = c => c ? `c-${c}` : '';
+
+function renderDay(k) {
+  const [y, m, d] = k.split('-').map(Number);
+  const wd = DW[(new Date(y, m - 1, d).getDay() + 6) % 7];
+  const info = dayInfo(k);
+  const entry = dayEntry(k);
+  const infoText = [info.hol, info.school ? 'Schulferien: ' + info.school : ''].filter(Boolean).join(' · ');
+  const prevK = shiftDay(k, -1);
+  const nextK = shiftDay(k, 1);
+
+  let slots = '';
+  for (let h = FIRST_HOUR; h < LAST_HOUR; h++) {
+    const hh = pad(h), next = pad(h + 1);
+    const s = entry.hours[hh] || { text: '', color: '' };
+    const isDone = s.color === 'green';
+    slots += `
+      <div class="time">${hh}:00–${next}:00</div>
+      <input type="checkbox" data-hour-done="${hh}" title="Выполнено"${isDone ? ' checked' : ''}>
+      <input class="slot ${colorClass(s.color)}" type="text" data-hour="${hh}" value="${esc(s.text)}" placeholder="...">
+      <select data-hour-color="${hh}">${colorOptions(s.color)}</select>
+      <button type="button" class="gc" data-gc="${hh}" title="В Google Calendar">${s.gcalId ? '✓' : '📅'}</button>`;
+  }
+
+  const swatches = Object.entries(INK).map(([name, hex]) =>
+    `<button type="button" class="sw" data-ink="${name}" style="background:${hex}" aria-label="${name}"></button>`).join('');
+
+  view.innerHTML = `
+    <div class="day-view">
+      <div class="nav-bar">
+        <button type="button" id="back">← ${MN[m - 1]}</button>
+        <span class="spacer"></span>
+        ${prevK ? `<button type="button" id="prevD">← Пред. день</button>` : ''}
+        ${nextK ? `<button type="button" id="nextD">След. день →</button>` : ''}
+      </div>
+      <h2>${wd}, ${d}.${pad(m)}.${y}</h2>
+      <div class="dinfo">${esc(infoText)}</div>
+      <label for="dayNote">Заметка на день</label>
+      <div class="row">
+        <textarea id="dayNote" class="${colorClass(entry.noteColor)}" placeholder="Общие заметки...">${esc(entry.note)}</textarea>
+        <select id="dayNoteColor">${colorOptions(entry.noteColor)}</select>
+      </div>
+      <div class="slots">${slots}</div>
+      <label>Рисунок (стилус)</label>
+      <div class="sketch-bar">
+        ${swatches}
+        <button type="button" id="eraser">Ластик</button>
+        <button type="button" id="undo">Отменить</button>
+        <button type="button" id="clearSketch">Очистить</button>
+      </div>
+      <canvas id="sketch" class="sketch"></canvas>
+      <div class="sketch-hint">Рисует стилус или мышь. Палец игнорируется.</div>
+    </div>`;
+
+  screen = { type: 'day', k, m };
+  document.getElementById('back').onclick = () => renderMonth(m);
+  if (prevK) document.getElementById('prevD').onclick = () => renderDay(prevK);
+  if (nextK) document.getElementById('nextD').onclick = () => renderDay(nextK);
+
+  const noteEl = document.getElementById('dayNote');
+  const noteColorEl = document.getElementById('dayNoteColor');
+  noteEl.addEventListener('input', e => {
+    dayEntry(k).note = e.target.value;
+    cleanupDay(k);
+    save();
+  });
+  noteColorEl.addEventListener('change', e => {
+    dayEntry(k).noteColor = e.target.value;
+    noteEl.className = colorClass(e.target.value);
+    cleanupDay(k);
+    save();
+  });
+
+  function updateHourUI(hh, text, color) {
+    const inp = view.querySelector(`input.slot[data-hour="${hh}"]`);
+    const sel = view.querySelector(`select[data-hour-color="${hh}"]`);
+    const chk = view.querySelector(`input[data-hour-done="${hh}"]`);
+    dayEntry(k).hours[hh] = { text, color };
+    inp.className = `slot ${colorClass(color)}`;
+    sel.value = color;
+    chk.checked = (color === 'green');
+    cleanupDay(k);
+    save();
+  }
+
+  view.querySelectorAll('input.slot').forEach(inp => {
+    inp.addEventListener('input', e => {
+      const hh = e.target.dataset.hour;
+      const cur = dayEntry(k).hours[hh] || { text: '', color: '' };
+      dayEntry(k).hours[hh] = { text: e.target.value, color: cur.color };
+      cleanupDay(k);
+      save();
+    });
+  });
+  view.querySelectorAll('input[data-hour-done]').forEach(chk => {
+    chk.addEventListener('change', e => {
+      const hh = e.target.dataset.hourDone;
+      const cur = dayEntry(k).hours[hh] || { text: '', color: '' };
+      const newColor = e.target.checked ? 'green' : '';
+      updateHourUI(hh, cur.text, newColor);
+    });
+  });
+  view.querySelectorAll('select[data-hour-color]').forEach(sel => {
+    sel.addEventListener('change', e => {
+      const hh = e.target.dataset.hourColor;
+      const cur = dayEntry(k).hours[hh] || { text: '', color: '' };
+      updateHourUI(hh, cur.text, e.target.value);
+    });
+  });
+
+  // Кнопка 📅 у каждого часа: создать, обновить или удалить событие
+  view.querySelectorAll('button[data-gc]').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const hh = btn.dataset.gc;
+      const slot = dayEntry(k).hours[hh];
+      if (!slot || !filled(slot.text)) {
+        await showDialog({ title: 'Календарь', text: 'Сначала впиши текст задачи в этот час.' });
+        return;
+      }
+      btn.disabled = true;
+      try {
+        await gSyncSlot(k, hh);
+        btn.textContent = dayEntry(k).hours[hh]?.gcalId ? '✓' : '📅';
+      } catch (err) {
+        await showDialog({ title: 'Календарь', text: err.message });
+      } finally {
+        btn.disabled = false;
+      }
+    });
+  });
+  // Автосинхронизация при выходе из поля, если вход уже выполнен
+  view.querySelectorAll('input.slot').forEach(inp => {
+    inp.addEventListener('change', () => {
+      if (!gStoredToken()) return;
+      const hh = inp.dataset.hour;
+      gSyncSlot(k, hh).then(() => {
+        const btn = view.querySelector(`button[data-gc="${hh}"]`);
+        if (btn) btn.textContent = dayEntry(k).hours[hh]?.gcalId ? '✓' : '📅';
+      }).catch(() => {});
+    });
+  });
+
+  initSketch(k);
+}
+
+// ---------- Google Calendar ----------
+// Client-ID aus der Google Cloud Console. Er ist kein Geheimnis, darf im Code stehen.
+const GCAL_CLIENT_ID = 'DEIN_CLIENT_ID.apps.googleusercontent.com';
+const GCAL_SCOPE = 'https://www.googleapis.com/auth/calendar.events';
+const GCAL_TZ = 'Europe/Berlin';
+
+function gStoredToken() {
+  try {
+    const t = JSON.parse(localStorage.getItem('planer-gtoken'));
+    if (t && t.access && t.exp > Date.now() + 60000) return t;
+  } catch (e) {}
+  return null;
+}
+function gRequestToken() {
+  return new Promise((resolve, reject) => {
+    if (!window.google || !google.accounts || !google.accounts.oauth2) {
+      return reject(new Error('Google-Anmeldung ist nicht geladen. Prüfe die Internetverbindung.'));
+    }
+    if (!GCAL_CLIENT_ID || GCAL_CLIENT_ID.startsWith('DEIN_')) {
+      return reject(new Error('Client-ID ist im Code noch nicht eingetragen.'));
+    }
+    const client = google.accounts.oauth2.initTokenClient({
+      client_id: GCAL_CLIENT_ID,
+      scope: GCAL_SCOPE,
+      callback: resp => {
+        if (resp.error) return reject(new Error('Anmeldung abgebrochen: ' + resp.error));
+        const t = { access: resp.access_token, exp: Date.now() + resp.expires_in * 1000 };
+        localStorage.setItem('planer-gtoken', JSON.stringify(t));
+        resolve(t);
+      },
+      error_callback: err => reject(new Error('Anmeldung abgebrochen: ' + (err.type || 'unbekannt')))
+    });
+    client.requestAccessToken({ prompt: '' });
+  });
+}
+async function gGetToken() { return gStoredToken() || gRequestToken(); }
+
+async function gApi(method, path, body) {
+  const call = token => fetch(`https://www.googleapis.com/calendar/v3/calendars/primary/events${path}`, {
+    method,
+    headers: { 'Authorization': 'Bearer ' + token.access, 'Content-Type': 'application/json' },
+    body: body ? JSON.stringify(body) : undefined
+  });
+  let t = await gGetToken();
+  let res = await call(t);
+  if (res.status === 401) {          // Token abgelaufen: einmal neu anmelden
+    localStorage.removeItem('planer-gtoken');
+    t = await gRequestToken();
+    res = await call(t);
+  }
+  if (res.status === 204) return null;
+  if (!res.ok) throw new Error(`Google Calendar antwortet mit Fehler ${res.status}.`);
+  return res.json();
+}
+
+function gEventBody(k, hh, text) {
+  const next = pad(+hh + 1);
+  return {
+    summary: text,
+    description: 'Aus dem Planer 2027',
+    start: { dateTime: `${k}T${hh}:00:00`, timeZone: GCAL_TZ },
+    end: { dateTime: `${k}T${next}:00:00`, timeZone: GCAL_TZ }
+  };
+}
+
+// Eine Stunde = ein Termin. Text leer = Termin löschen, sonst anlegen oder ändern.
+async function gSyncSlot(k, hh) {
+  const slot = dayEntry(k).hours[hh];
+  if (!slot) return;
+  if (!filled(slot.text)) {
+    if (slot.gcalId) {
+      await gApi('DELETE', `/${slot.gcalId}`);
+      delete slot.gcalId;
+    }
+  } else if (slot.gcalId) {
+    await gApi('PATCH', `/${slot.gcalId}`, gEventBody(k, hh, slot.text));
+  } else {
+    const ev = await gApi('POST', '', gEventBody(k, hh, slot.text));
+    slot.gcalId = ev.id;
+  }
+  cleanupDay(k);
+  save();
+}
+
+let ink = { color: 'black', eraser: false };
+
+function initSketch(k) {
+  const canvas = document.getElementById('sketch');
+  const ctx = canvas.getContext('2d');
+  let current = null;
+  let erasing = false;
+  const strokes = () => dayEntry(k).sketch;
+  const box = () => canvas.getBoundingClientRect();
+
+  function fit() {
+    const r = box();
+    if (!r.width) return;
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = Math.round(r.width * dpr);
+    canvas.height = Math.round(r.height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    redraw();
+  }
+  function segment(s, i, W, H) {
+    const a = s.p[i - 1], b = s.p[i];
+    ctx.strokeStyle = INK[s.c] || INK.black;
+    ctx.lineCap = 'round';
+    ctx.lineWidth = 1.5 + ((a[2] + b[2]) / 2) * 3;
+    ctx.beginPath();
+    ctx.moveTo(a[0] * W, a[1] * H);
+    ctx.lineTo(b[0] * W, b[1] * H);
+    ctx.stroke();
+  }
+  function redraw() {
+    const r = box();
+    ctx.clearRect(0, 0, r.width, r.height);
+    for (const s of strokes()) {
+      if (s.p.length === 1) {
+        ctx.fillStyle = INK[s.c] || INK.black;
+        ctx.beginPath();
+        ctx.arc(s.p[0][0] * r.width, s.p[0][1] * r.height, 1.5 + s.p[0][2] * 1.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      for (let i = 1; i < s.p.length; i++) segment(s, i, r.width, r.height);
+    }
+  }
+  function pos(e) {
+    const r = box();
+    const x = (e.clientX - r.left) / r.width;
+    const y = (e.clientY - r.top) / r.height;
+    const pr = e.pressure > 0 ? e.pressure : 0.5;
+    return [Math.round(x * 10000) / 10000, Math.round(y * 10000) / 10000, Math.round(pr * 100) / 100];
+  }
+  function eraseAt(e) {
+    const r = box();
+    const px = e.clientX - r.left, py = e.clientY - r.top;
+    const radius = 14;
+    const before = strokes().length;
+    const kept = strokes().filter(s => !hitsStroke(s, r.width, r.height, px, py, radius));
+    if (kept.length !== before) {
+      dayEntry(k).sketch = kept;
+      cleanupDay(k);
+      save();
+      redraw();
+    }
+  }
+
+  canvas.addEventListener('pointerdown', e => {
+    if (e.pointerType === 'touch') return;
+    e.preventDefault();
+    canvas.setPointerCapture(e.pointerId);
+    if (ink.eraser) { erasing = true; eraseAt(e); return; }
+    current = { c: ink.color, p: [pos(e)] };
+    redraw();
+  });
+  canvas.addEventListener('pointermove', e => {
+    if (e.pointerType === 'touch') return;
+    if (erasing) { eraseAt(e); return; }
+    if (!current) return;
+    current.p.push(pos(e));
+    const r = box();
+    segment(current, current.p.length - 1, r.width, r.height);
+  });
+  const finish = e => {
+    if (e.pointerType === 'touch') return;
+    erasing = false;
+    if (current && current.p.length) {
+      strokes().push(current);
+      save();
+    }
+    current = null;
+  };
+  canvas.addEventListener('pointerup', finish);
+  canvas.addEventListener('pointercancel', finish);
+
+  view.querySelectorAll('[data-ink]').forEach(btn => {
+    btn.classList.toggle('on', !ink.eraser && btn.dataset.ink === ink.color);
+    btn.addEventListener('click', () => {
+      ink.color = btn.dataset.ink;
+      ink.eraser = false;
+      view.querySelectorAll('[data-ink]').forEach(b => b.classList.toggle('on', b === btn));
+      document.getElementById('eraser').classList.remove('on');
+    });
+  });
+  const eraserBtn = document.getElementById('eraser');
+  eraserBtn.classList.toggle('on', ink.eraser);
+  eraserBtn.onclick = () => {
+    ink.eraser = !ink.eraser;
+    eraserBtn.classList.toggle('on', ink.eraser);
+    view.querySelectorAll('[data-ink]').forEach(b => b.classList.toggle('on', !ink.eraser && b.dataset.ink === ink.color));
+  };
+  document.getElementById('undo').onclick = () => {
+    if (!strokes().length) return;
+    strokes().pop();
+    cleanupDay(k);
+    save();
+    redraw();
+  };
+  document.getElementById('clearSketch').onclick = async () => {
+    if (!strokes().length) return;
+    const ok = await showDialog({
+      title: 'Очистка холста',
+      text: 'Рисунок этого дня будет полностью удалён.\nПродолжить?',
+      confirmMode: true
+    });
+    if (!ok) return;
+    dayEntry(k).sketch = [];
+    cleanupDay(k);
+    save();
+    redraw();
+  };
+
+  if (sketchObserver) sketchObserver.disconnect();
+  sketchObserver = new ResizeObserver(() => fit());
+  sketchObserver.observe(canvas);
+  fit();
+}
+
+function hitsStroke(s, W, H, px, py, radius) {
+  const P = s.p.map(([x, y]) => [x * W, y * H]);
+  if (P.length === 1) return Math.hypot(P[0][0] - px, P[0][1] - py) < radius;
+  for (let i = 1; i < P.length; i++) {
+    const [ax, ay] = P[i - 1], [bx, by] = P[i];
+    const dx = bx - ax, dy = by - ay;
+    const len2 = dx * dx + dy * dy;
+    const t = len2 ? Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / len2)) : 0;
+    if (Math.hypot(ax + t * dx - px, ay + t * dy - py) < radius) return true;
+  }
+  return false;
+}
+
+function dayTasks(k) {
+  const d = data.days[k];
+  if (!d) return [];
+  return Object.entries(d.hours || {})
+    .filter(([, h]) => filled(h.text))
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([hh, h]) => ({ hh, done: h.color === 'green' }));
+}
+
+function renderMap() {
+  screen = { type: 'map' };
+  let total = 0, done = 0;
+  const rows = [];
+  for (let m = 1; m <= 12; m++) {
+    const days = new Date(YEAR, m, 0).getDate();
+    let cells = '';
+    for (let d = 1; d <= 31; d++) {
+      if (d > days) { cells += '<div class="sq none"></div>'; continue; }
+      const k = key(YEAR, m, d);
+      const tasks = dayTasks(k);
+      const doneN = tasks.filter(t => t.done).length;
+      total += tasks.length;
+      done += doneN;
+      const title = `${d}.${pad(m)}.${YEAR}` + (tasks.length ? `: ${doneN} из ${tasks.length}` : '');
+      if (tasks.length) {
+        cells += `<div class="sq" data-k="${k}" title="${esc(title)}">${tasks.map(t => `<i class="${t.done ? 'done' : ''}"></i>`).join('')}</div>`;
+      } else {
+        const info = dayInfo(k);
+        const tint = info.holiday ? ' t-hol' : info.school ? ' t-sch' : '';
+        cells += `<div class="sq empty${tint}" data-k="${k}" title="${esc(title)}"></div>`;
+      }
+    }
+    rows.push(`<div class="mrow"><div class="mlab">${MN[m - 1].slice(0, 3)}</div>${cells}</div>`);
+  }
+  view.innerHTML = `
+    <div class="map-view">
+      <button type="button" id="back">← Год</button>
+      <h2>Карта ${YEAR}</h2>
+      <div class="sum">Выполнено ${done} из ${total} задач</div>
+      <div class="sum-legend" style="font-size:12px;color:var(--muted);margin-bottom:6px">Квадрат = день. Полоска = задача. Зелёная штриховка = выполнено.</div>
+      <div class="map">${rows.join('')}</div>
+    </div>`;
+  document.getElementById('back').onclick = renderYear;
+}
+
+function render() {
+  if (screen.type === 'day') renderDay(screen.k);
+  else if (screen.type === 'month') renderMonth(screen.m);
+  else if (screen.type === 'map') renderMap();
+  else renderYear();
+}
+
+document.getElementById('logoTitle').onclick = renderYear;
+document.getElementById('btnMap').onclick = renderMap;
+document.getElementById('btnToday').onclick = () => {
+  if (now.getFullYear() === YEAR) renderDay(todayKey);
+  else renderDay('2027-01-01');
+};
+
+view.addEventListener('click', e => {
+  const mini = e.target.closest('.mini');
+  if (mini) return renderMonth(+mini.dataset.m);
+  const cell = e.target.closest('.cell[data-k], .sq[data-k]');
+  if (cell) renderDay(cell.dataset.k);
+});
+
+document.getElementById('btnExport').onclick = () => {
+  const clean = compactClone(data);
+  const blob = new Blob([JSON.stringify(clean, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  const dNow = new Date();
+  const stamp = `${key(dNow.getFullYear(), dNow.getMonth() + 1, dNow.getDate())}_${pad(dNow.getHours())}-${pad(dNow.getMinutes())}`;
+  a.href = URL.createObjectURL(blob);
+  a.download = `planer-2027-${stamp}.json`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+
+document.getElementById('fileImport').addEventListener('change', async e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  try {
+    const d = JSON.parse(await file.text());
+    if (d.app !== APP || d.year !== YEAR || typeof d.days !== 'object' || typeof d.months !== 'object') {
+      throw new Error('Неверный формат файла');
+    }
+    let warn = 'Текущие данные будут заменены содержимым файла.';
+    if (d.updatedAt && data.updatedAt && new Date(d.updatedAt) < new Date(data.updatedAt)) {
+      warn += `\n\nВНИМАНИЕ: Файл старше текущих данных!`;
+    }
+    const ok = await showDialog({
+      title: 'Импорт',
+      text: warn + '\n\nПродолжить?',
+      confirmMode: true
+    });
+    if (!ok) return;
+    data = normalize(d);
+    save();
+    render();
+    await showDialog({ title: 'Готово', text: 'Импорт выполнен успешно.' });
+  } catch (err) {
+    await showDialog({ title: 'Ошибка', text: 'Не удалось прочитать файл:\n' + err.message });
+  } finally {
+    e.target.value = '';
+  }
+});
+
+// PWA поддержка
+let deferredPrompt = null;
+const installBanner = document.getElementById('installBanner');
+const btnInstall = document.getElementById('btnInstall');
+
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  installBanner.classList.add('show');
+});
+
+btnInstall.addEventListener('click', async () => {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  const { outcome } = await deferredPrompt.userChoice;
+  if (outcome === 'accepted') installBanner.classList.remove('show');
+  deferredPrompt = null;
+});
+
+window.addEventListener('appinstalled', () => {
+  installBanner.classList.remove('show');
+});
+
+// Service Worker für Offline-Betrieb (Datei sw.js liegt neben index.html)
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+
+updateFooterStamp(data.updatedAt);
+render();
+</script>
+</body>
+</html>
